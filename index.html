@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализатор фондового рынка</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>📈 Анализатор фондового рынка</h1>
+        <p>Сравнение реляционной (SQLite) и нереляционной (IndexedDB) моделей хранения</p>
+    </header>
+
+    <div class="controls">
+        <div class="db-selector">
+            <label>Выберите тип базы данных:</label>
+            <select id="dbType">
+                <option value="relational">Реляционная (SQLite)</option>
+                <option value="nonrelational">Нереляционная (IndexedDB)</option>
+            </select>
+            <button id="initDb">Инициализировать БД</button>
+            <button id="clearDb">Очистить все данные</button>
+        </div>
+
+        <div class="stock-controls">
+            <label>Тикер акции:</label>
+            <input type="text" id="tickerInput" placeholder="AAPL" value="AAPL">
+            <button id="addStock">Добавить акцию</button>
+            <button id="loadSampleData">Загрузить тестовые данные</button>
+            <div class="hint">Доступны: AAPL, GOOGL, MSFT, TSLA</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span>Акций в БД:</span>
+                <span id="stockCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span>Котировок в БД:</span>
+                <span id="quoteCount">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="chart-section">
+            <div class="chart-header">
+                <h3>📊 График цен закрытия</h3>
+                <div class="chart-controls">
+                    <label>Период SMA:</label>
+                    <input type="number" id="smaPeriod" value="7" min="2" max="50">
+                    <button id="calculateSMA">Рассчитать SMA</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <!-- Легенда графика -->
+            <div class="chart-legend" id="chartLegend">
+                <!-- Легенда будет сгенерирована динамически -->
+            </div>
+        </div>
+
+        <div class="side-panel">
+            <div class="stock-list-section">
+                <h3>📋 Список акций для анализа:</h3>
+                <ul id="stockList">
+                    <li>AAPL <button onclick="removeStock('AAPL')">×</button></li>
+                    <li>GOOGL <button onclick="removeStock('GOOGL')">×</button></li>
+                </ul>
+            </div>
+
+            <div class="data-section">
+                <h3>📄 Данные из БД:</h3>
+                <button id="showData">Показать котировки</button>
+                <button id="showStats">Статистика</button>
+                <div class="data-output" id="dataOutput">
+                    Нажмите "Показать котировки" для отображения данных
+                </div>
+            </div>
+
+            <div class="performance-section">
+                <h3>⚡ Производительность:</h3>
+                <button id="runPerformanceTest">Тест (100 операций)</button>
+                <div class="perf-result" id="perfResult">
+                    Результаты теста появятся здесь
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <h3>ℹ️ Информация о системе:</h3>
+        <div id="systemInfo"></div>
+        <div class="db-info">
+            <p><strong>Реляционная БД (SQLite):</strong> Таблицы, SQL-запросы, JOIN операции</p>
+            <p><strong>Нереляционная БД (IndexedDB):</strong> Хранилища, документы, ключ-значение</p>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно с детальными данными -->
+<div id="dataModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>📊 Детальные данные акций</h3>
+            <button class="modal-close" onclick="closeModal()">✕ Закрыть</button>
+        </div>
+        <div id="modalBody">
+            <!-- Данные будут загружены здесь -->
+        </div>
+    </div>
+</div>
+
+<script src="rel_db_init.js"></script>
+<script src="nonrel_db_init.js"></script>
+<script src="app.js"></script>
+
+<script>
+    // Глобальная функция для удаления акций
+    window.removeStock = function(ticker) {
+        const event = new CustomEvent('removeStock', { detail: { ticker } });
+        document.dispatchEvent(event);
+    };
+
+    window.closeModal = function() {
+        document.getElementById('dataModal').style.display = 'none';
+    };
+</script>
+</body>
+</html>
